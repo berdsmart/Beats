@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEATMAKER — Портфолио</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">BEATMAKER</div>
+  <button class="burger" onclick="document.querySelector('.nav-links').classList.toggle('open')">Menu</button>
+  <nav class="nav-links">
+    <a href="#work">Работы</a>
+    <a href="#about">Обо мне</a>
+    <a href="#contact">Контакты</a>
+    <a href="admin.html" class="admin-link">Для администратора</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-bg-text">SSHEF</div>
+  <p class="hero-label" id="heroLabel">Битмейкер / Продюсер</p>
+  <h1 id="heroTitle">Биты,<br>которые<br>запоминаются</h1>
+  <div class="hero-bottom">
+    <p class="hero-desc" id="heroDesc">Трэп, дрилл, лоу-фай и экспериментальные жанры.<br>Каждый бит создаётся с нуля — от мелодии до мастеринга.</p>
+    <a href="#work" class="btn">Смотреть работы</a>
+  </div>
+</section>
+
+<section id="work" class="work">
+  <div class="section-head">
+    <span class="section-num">01</span>
+    <h2>Избранные работы</h2>
+  </div>
+  <div class="work-list">
+    <div class="work-item work-audio" id="staticBeat">
+      <span class="work-genre">Single</span>
+      <h3>06.11.2026 predmate</h3>
+      <span class="work-meta">Project_13.mp3</span>
+      <div class="player">
+        <button class="play-toggle" id="playBtn" aria-label="Play">▶</button>
+        <div class="progress-wrap">
+          <div class="progress" id="progress"></div>
+        </div>
+        <span class="time" id="time">0:00</span>
+      </div>
+      <audio id="beatAudio" src="Project_13.mp3" preload="metadata"></audio>
+    </div>
+    <a href="#" class="work-item" id="w1">
+      <span class="work-genre">Trap</span>
+      <h3>Midnight Drive</h3>
+      <span class="work-meta">2:14 — 140 BPM</span>
+      <img src="https://picsum.photos/seed/beat1/800/500" alt="Midnight Drive" loading="lazy">
+    </a>
+    <a href="#" class="work-item" id="w2">
+      <span class="work-genre">Drill</span>
+      <h3>Neon Rain</h3>
+      <span class="work-meta">1:58 — 142 BPM</span>
+      <img src="https://picsum.photos/seed/beat2/800/500" alt="Neon Rain" loading="lazy">
+    </a>
+    <a href="#" class="work-item" id="w3">
+      <span class="work-genre">Lo-Fi</span>
+      <h3>Deep Focus</h3>
+      <span class="work-meta">3:05 — 85 BPM</span>
+      <img src="https://picsum.photos/seed/beat3/800/500" alt="Deep Focus" loading="lazy">
+    </a>
+    <a href="#" class="work-item" id="w4">
+      <span class="work-genre">Synthwave</span>
+      <h3>Cyberpunk</h3>
+      <span class="work-meta">2:42 — 110 BPM</span>
+      <img src="https://picsum.photos/seed/beat4/800/500" alt="Cyberpunk" loading="lazy">
+    </a>
+    <a href="#" class="work-item" id="w5">
+      <span class="work-genre">Ambient</span>
+      <h3>Ocean Eyes</h3>
+      <span class="work-meta">4:10 — 70 BPM</span>
+      <img src="https://picsum.photos/seed/beat5/800/500" alt="Ocean Eyes" loading="lazy">
+    </a>
+    <a href="#" class="work-item" id="w6">
+      <span class="work-genre">Boom Bap</span>
+      <h3>Diamond Mind</h3>
+      <span class="work-meta">2:30 — 95 BPM</span>
+      <img src="https://picsum.photos/seed/beat6/800/500" alt="Diamond Mind" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<section id="about" class="about">
+  <div class="section-head">
+    <span class="section-num">02</span>
+    <h2>Обо мне</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p id="aboutP1">Битмейкер с 5-летним опытом. Начинал с простых лупов в bedroom-продакшне, сейчас работаю с артистами по всему миру.</p>
+      <p id="aboutP2">Мой подход — сочетание классических техник и современных звуков. Каждый бит создаётся с нуля: от мелодии до мастеринга.</p>
+      <div class="stats">
+        <div class="stat"><span class="num">500+</span><span class="label">битов создано</span></div>
+        <div class="stat"><span class="num">50+</span><span class="label">артистов</span></div>
+        <div class="stat"><span class="num">10M+</span><span class="label">прослушиваний</span></div>
+        <div class="stat"><span class="num">5</span><span class="label">лет опыта</span></div>
+      </div>
+    </div>
+    <div class="about-img">
+      <img src="https://picsum.photos/seed/studio/700/900" alt="Студия" id="aboutImg" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="section-head">
+    <span class="section-num">03</span>
+    <h2>Контакты</h2>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <p id="contactText">Доступен для заказов и коллабораций.<br>Отвечаю в течение 24 часов.</p>
+      <a href="mailto:beatmaker@example.com" class="contact-link" id="contactEmail">beatmaker@example.com</a>
+      <a href="https://instagram.com" target="_blank" class="contact-link" id="contactInstagram">Instagram</a>
+      <a href="https://soundcloud.com" target="_blank" class="contact-link" id="contactSoundcloud">SoundCloud</a>
+      <a href="https://youtube.com" target="_blank" class="contact-link" id="contactYoutube">YouTube</a>
+    </div>
+    <form class="contact-form" onsubmit="event.preventDefault(); alert('Сообщение отправлено!'); this.reset();">
+      <input type="text" placeholder="Имя" required>
+      <input type="email" placeholder="Email" required>
+      <textarea placeholder="Расскажи о проекте..." required></textarea>
+      <button type="submit" class="btn">Отправить</button>
+    </form>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>© 2026 Beatmaker</span>
+  <span>Сделано с любовью к музыке</span>
+</footer>
+
+<script>
+  // ===== IndexedDB =====
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('beatmaker', 1);
+      req.onupgradeneeded = () => {
+        req.result.createObjectStore('beats', { keyPath: 'id', autoIncrement: true });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function idbAll() {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction('beats').objectStore('beats').getAll();
+      tx.onsuccess = () => resolve(tx.result);
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+
+  // Загрузка треков, добавленных через админку
+  async function loadStoredBeats() {
+    let beats = [];
+    try { beats = await idbAll(); } catch(e) { beats = []; }
+    const list = document.querySelector('.work-list');
+    beats.sort((a, b) => b.id - a.id).forEach(b => {
+      const item = document.createElement('div');
+      item.className = 'work-item work-audio';
+      item.innerHTML =
+        '<span class="work-genre">' + (b.genre || 'Single') + '</span>' +
+        '<h3>' + (b.title || 'Без названия') + '</h3>' +
+        '<span class="work-meta">' + (b.meta || b.fileName || '') + '</span>' +
+        '<div class="player">' +
+          '<button class="play-toggle" aria-label="Play">▶</button>' +
+          '<div class="progress-wrap"><div class="progress"></div></div>' +
+          '<span class="time">0:00</span>' +
+        '</div>' +
+        '<audio preload="metadata"></audio>';
+      item.querySelector('audio').src = URL.createObjectURL(b.blob);
+      list.insertBefore(item, list.firstChild);
+    });
+  }
+  // ===== КОНТЕНТ САЙТА (из админки) =====
+  (function applySiteConfig() {
+    let cfg = null;
+    try { cfg = JSON.parse(localStorage.getItem('sshef_site_cfg') || 'null'); } catch(e) {}
+    if (!cfg) return;
+
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val !== undefined && val !== '') el.textContent = val;
+    };
+    const setHTML = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val) el.innerHTML = val.split('\n').join('<br>');
+    };
+
+    setText('heroLabel', cfg.heroLabel);
+    setHTML('heroTitle', cfg.heroTitle);
+    setHTML('heroDesc', cfg.heroDesc);
+    setText('aboutP1', cfg.aboutP1);
+    setText('aboutP2', cfg.aboutP2);
+    if (cfg.aboutImg !== undefined) {
+      const img = document.getElementById('aboutImg');
+      if (cfg.aboutImg) img.src = cfg.aboutImg;
+      else img.remove();
+    }
+
+    const nums = document.querySelectorAll('.stat .num');
+    const labels = document.querySelectorAll('.stat .label');
+    (cfg.statNums || []).forEach((v, i) => { if (nums[i] && v) nums[i].textContent = v; });
+    (cfg.statLabels || []).forEach((v, i) => { if (labels[i] && v) labels[i].textContent = v; });
+
+    setHTML('contactText', cfg.contactText);
+    if (cfg.contactEmail) {
+      const el = document.getElementById('contactEmail');
+      el.textContent = cfg.contactEmail;
+      el.href = 'mailto:' + cfg.contactEmail;
+    }
+    if (cfg.contactInstagram) document.getElementById('contactInstagram').href = cfg.contactInstagram;
+    if (cfg.contactSoundcloud) document.getElementById('contactSoundcloud').href = cfg.contactSoundcloud;
+    if (cfg.contactYoutube) document.getElementById('contactYoutube').href = cfg.contactYoutube;
+
+    for (let i = 1; i <= 6; i++) {
+      const w = cfg.works && cfg.works[i];
+      const el = document.getElementById('w' + i);
+      if (!w || !el) continue;
+      if (w.hidden) { el.remove(); continue; }
+      if (w.genre) el.querySelector('.work-genre').textContent = w.genre;
+      if (w.title) el.querySelector('h3').textContent = w.title;
+      if (w.meta) el.querySelector('.work-meta').textContent = w.meta;
+      if (w.img !== undefined) {
+        const img = el.querySelector('img');
+        if (w.img) img.src = w.img;
+        else img.remove();
+      }
+    }
+  })();
+
+  // Настройки статического трека из админки
+  (function applyStaticConfig() {
+    let cfg = null;
+    try { cfg = JSON.parse(localStorage.getItem('sshef_static_cfg') || 'null'); } catch(e) {}
+    const el = document.getElementById('staticBeat');
+    if (!el) return;
+    if (cfg && cfg.hidden) { el.remove(); return; }
+    if (cfg) {
+      if (cfg.title) el.querySelector('h3').textContent = cfg.title;
+      if (cfg.genre) el.querySelector('.work-genre').textContent = cfg.genre;
+      if (cfg.meta) el.querySelector('.work-meta').textContent = cfg.meta;
+    }
+  })();
+
+  loadStoredBeats().then(initPlayers);
+
+  function fmt(s) {
+    if (!isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60).toString().padStart(2, '0');
+    return m + ':' + sec;
+  }
+
+  // Плееры для всех аудио-блоков
+  function initPlayers() {
+  document.querySelectorAll('.work-audio').forEach(item => {
+    const audio = item.querySelector('audio');
+    const btn = item.querySelector('.play-toggle');
+    const prog = item.querySelector('.progress');
+    const timeEl = item.querySelector('.time');
+    if (!audio || !btn) return;
+
+    btn.addEventListener('click', () => {
+      // Останавливаем остальные треки
+      document.querySelectorAll('.work-audio audio').forEach(a => {
+        if (a !== audio && !a.paused) {
+          a.pause();
+          a.closest('.work-audio').querySelector('.play-toggle').textContent = '▶';
+        }
+      });
+      if (audio.paused) {
+        audio.play();
+        btn.textContent = '❚❚';
+      } else {
+        audio.pause();
+        btn.textContent = '▶';
+      }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      const pct = (audio.currentTime / audio.duration) * 100 || 0;
+      prog.style.width = pct + '%';
+      timeEl.textContent = fmt(audio.currentTime);
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      timeEl.textContent = '0:00 / ' + fmt(audio.duration);
+    });
+
+    audio.addEventListener('ended', () => {
+      btn.textContent = '▶';
+      prog.style.width = '0%';
+      timeEl.textContent = '0:00 / ' + fmt(audio.duration);
+    });
+  });
+  }
+</script>
+
+</body>
+</html>

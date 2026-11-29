@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админка — Beatmaker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="lock-screen" id="lockScreen">
+  <form class="lock-form" id="lockForm">
+    <p class="lock-title">Доступ закрыт</p>
+    <input type="password" id="lockPass" placeholder="Пароль" autocomplete="off" required>
+    <button type="submit" class="btn">Войти</button>
+    <p class="lock-error" id="lockError" hidden>Неверный пароль</p>
+  </form>
+</div>
+
+<header class="topbar">
+  <div class="logo">ADMIN</div>
+  <nav class="nav-links">
+    <a href="index.html" class="admin-link admin-back">← На сайт</a>
+  </nav>
+</header>
+
+<section class="admin-page">
+  <div class="section-head">
+    <span class="section-num">ADM</span>
+    <h2 id="formTitle">Добавить трек</h2>
+  </div>
+
+  <form class="admin-form" id="beatForm">
+    <input type="text" id="fTitle" placeholder="Название трека" required>
+    <input type="text" id="fGenre" placeholder="Жанр (например, Trap)">
+    <input type="text" id="fMeta" placeholder="Мета-инфо (например, 2:14 — 140 BPM)">
+    <label class="file-label" id="fileLabelWrap">
+      <span id="fileLabelText">Выбрать MP3-файл</span>
+      <input type="file" id="fFile" accept="audio/*" hidden>
+    </label>
+    <div class="admin-form-actions">
+      <button type="submit" class="btn" id="submitBtn">Добавить на сайт</button>
+      <button type="button" class="btn btn-ghost-dark" id="cancelEditBtn" hidden>Отмена</button>
+    </div>
+  </form>
+
+  <p class="admin-hint">Файл загружается и хранится прямо в браузере. После добавления обнови главную страницу.</p>
+
+  <div class="section-head" style="margin-top:4rem">
+    <span class="section-num">LIST</span>
+    <h2>Загруженные треки</h2>
+  </div>
+  <ul class="admin-list" id="beatList"></ul>
+
+  <div class="section-head" style="margin-top:4rem">
+    <span class="section-num">FIX</span>
+    <h2>Трек Project_13</h2>
+  </div>
+  <form class="admin-form" id="staticForm">
+    <input type="text" id="sTitle" placeholder="Название">
+    <input type="text" id="sGenre" placeholder="Жанр">
+    <input type="text" id="sMeta" placeholder="Мета-инфо">
+    <label class="check-label">
+      <input type="checkbox" id="sHidden">
+      <span>Скрыть трек с сайта</span>
+    </label>
+    <button type="submit" class="btn">Сохранить</button>
+  </form>
+  <p class="admin-hint">Этот трек зашит в код сайта (Project_13.mp3). Здесь можно поменять его название, жанр, мета-инфо или скрыть его полностью.</p>
+
+  <div class="section-head" style="margin-top:4rem">
+    <span class="section-num">WEB</span>
+    <h2>Контент сайта</h2>
+  </div>
+  <div id="siteContent">
+
+    <h3 class="admin-sub">Шапка (Hero)</h3>
+    <div class="admin-form">
+      <input type="text" id="cHeroLabel" placeholder="Метка сверху">
+      <textarea id="cHeroTitle" rows="3" placeholder="Заголовок (каждая строка с новой строки)"></textarea>
+      <textarea id="cHeroDesc" rows="3" placeholder="Описание под заголовком"></textarea>
+    </div>
+
+    <h3 class="admin-sub">Обо мне</h3>
+    <div class="admin-form">
+      <textarea id="cAboutP1" rows="2" placeholder="Первый абзац"></textarea>
+      <textarea id="cAboutP2" rows="2" placeholder="Второй абзац"></textarea>
+      <input type="text" id="cAboutImg" placeholder="URL картинки справа">
+      <div class="stats-edit" id="statsEdit"></div>
+    </div>
+
+    <h3 class="admin-sub">Контакты</h3>
+    <div class="admin-form">
+      <textarea id="cContactText" rows="2" placeholder="Текст над ссылками"></textarea>
+      <input type="text" id="cContactEmail" placeholder="Email">
+      <input type="text" id="cContactInstagram" placeholder="Ссылка Instagram">
+      <input type="text" id="cContactSoundcloud" placeholder="Ссылка SoundCloud">
+      <input type="text" id="cContactYoutube" placeholder="Ссылка YouTube">
+    </div>
+
+    <h3 class="admin-sub">Работы (карточки с картинками)</h3>
+    <div id="worksEdit"></div>
+
+  </div>
+  <p class="admin-hint">Изменения в этом разделе сохраняются автоматически. Обнови главную страницу, чтобы увидеть результат.</p>
+  <button type="button" class="btn btn-ghost-dark" id="resetContentBtn" style="margin-top:1rem">Сбросить контент к исходному</button>
+</section>
+
+<footer class="footer">
+  <span>© 2026 Beatmaker</span>
+  <span>Админ-панель</span>
+</footer>
+
+<script>
+  // ===== ДОСТУП =====
+  const PASS_HASH = 'ad2447fa2ff5870f3a7f0e47557d91559e34824e3001b9a5842ac8e611820f24';
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function grantAccess() {
+    sessionStorage.setItem('sshef_auth', '1');
+    document.getElementById('lockScreen').remove();
+    boot();
+  }
+
+  document.getElementById('lockForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const hash = await sha256(document.getElementById('lockPass').value);
+    if (hash === PASS_HASH) {
+      grantAccess();
+    } else {
+      document.getElementById('lockError').hidden = false;
+      document.getElementById('lockPass').value = '';
+    }
+  });
+
+  if (sessionStorage.getItem('sshef_auth') === '1') {
+    document.getElementById('lockScreen').remove();
+    boot();
+  }
+
+  function boot() {
+  // ===== IndexedDB =====
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('beatmaker', 1);
+      req.onupgradeneeded = () => {
+        req.result.createObjectStore('beats', { keyPath: 'id', autoIncrement: true });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function idbAll() {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction('beats').objectStore('beats').getAll();
+      tx.onsuccess = () => resolve(tx.result);
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+  function idbAdd(rec) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction('beats', 'readwrite');
+      tx.objectStore('beats').add(rec);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+  function idbPut(rec) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction('beats', 'readwrite');
+      tx.objectStore('beats').put(rec);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+  function idbDelete(id) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction('beats', 'readwrite');
+      tx.objectStore('beats').delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+
+  // ===== Состояние формы треков =====
+  let editingId = null;
+  let allBeats = [];
+  const fileInput = document.getElementById('fFile');
+  const fileLabelText = document.getElementById('fileLabelText');
+  const fileLabelWrap = document.getElementById('fileLabelWrap');
+  const submitBtn = document.getElementById('submitBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const formTitle = document.getElementById('formTitle');
+
+  fileInput.addEventListener('change', () => {
+    fileLabelText.textContent = fileInput.files[0] ? fileInput.files[0].name : 'Выбрать MP3-файл';
+  });
+
+  function resetForm() {
+    editingId = null;
+    document.getElementById('beatForm').reset();
+    fileLabelText.textContent = 'Выбрать MP3-файл';
+    fileInput.required = true;
+    fileLabelWrap.style.display = '';
+    submitBtn.textContent = 'Добавить на сайт';
+    formTitle.textContent = 'Добавить трек';
+    cancelEditBtn.hidden = true;
+  }
+  cancelEditBtn.addEventListener('click', resetForm);
+
+  // ===== Список загруженных треков =====
+  async function renderList() {
+    const list = document.getElementById('beatList');
+    list.innerHTML = '';
+    allBeats = (await idbAll()).sort((a, b) => b.id - a.id);
+    if (allBeats.length === 0) {
+      list.innerHTML = '<li class="admin-empty">Пока нет добавленных треков</li>';
+      return;
+    }
+    allBeats.forEach(b => {
+      const li = document.createElement('li');
+      li.className = 'admin-item';
+
+      const info = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = b.title || 'Без названия';
+      const meta = document.createElement('span');
+      meta.className = 'admin-item-meta';
+      meta.textContent = (b.genre || 'Single') + ' · ' + (b.fileName || '');
+      info.appendChild(strong);
+      info.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'admin-actions';
+      const editBtn = document.createElement('button');
+      editBtn.className = 'admin-edit';
+      editBtn.dataset.id = b.id;
+      editBtn.textContent = 'Изменить';
+      const delBtn = document.createElement('button');
+      delBtn.className = 'admin-delete';
+      delBtn.dataset.id = b.id;
+      delBtn.textContent = 'Удалить';
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      li.appendChild(info);
+      li.appendChild(actions);
+      list.appendChild(li);
+    });
+  }
+
+  document.getElementById('beatForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = document.getElementById('fTitle').value.trim();
+    const genre = document.getElementById('fGenre').value.trim() || 'Single';
+    const meta = document.getElementById('fMeta').value.trim();
+
+    if (editingId !== null) {
+      const rec = allBeats.find(b => b.id === editingId);
+      if (rec) {
+        const newFile = fileInput.files[0];
+        if (newFile) {
+          rec.fileName = newFile.name;
+          rec.blob = newFile;
+        }
+        rec.title = title;
+        rec.genre = genre;
+        rec.meta = meta;
+        await idbPut(rec);
+      }
+      resetForm();
+    } else {
+      const file = fileInput.files[0];
+      if (!file) { alert('Выбери MP3-файл'); return; }
+      await idbAdd({
+        title: title,
+        genre: genre,
+        meta: meta,
+        fileName: file.name,
+        blob: file,
+        addedAt: Date.now()
+      });
+      e.target.reset();
+      fileLabelText.textContent = 'Выбрать MP3-файл';
+    }
+    renderList();
+  });
+
+  document.getElementById('beatList').addEventListener('click', async e => {
+    const id = Number(e.target.dataset.id);
+    if (e.target.classList.contains('admin-delete')) {
+      await idbDelete(id);
+      if (editingId === id) resetForm();
+      renderList();
+    } else if (e.target.classList.contains('admin-edit')) {
+      const rec = allBeats.find(b => b.id === id);
+      if (!rec) return;
+      editingId = id;
+      document.getElementById('fTitle').value = rec.title || '';
+      document.getElementById('fGenre').value = rec.genre || '';
+      document.getElementById('fMeta').value = rec.meta || '';
+      fileLabelText.textContent = 'Файл: ' + (rec.fileName || '—') + ' (выбери новый, чтобы заменить)';
+      fileInput.required = false;
+      submitBtn.textContent = 'Сохранить изменения';
+      formTitle.textContent = 'Редактировать трек';
+      cancelEditBtn.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  // ===== Статический трек Project_13 =====
+  const STATIC_KEY = 'sshef_static_cfg';
+  function getStaticCfg() {
+    try { return JSON.parse(localStorage.getItem(STATIC_KEY) || 'null'); } catch(e) { return null; }
+  }
+  function loadStaticForm() {
+    const cfg = getStaticCfg();
+    document.getElementById('sTitle').value = (cfg && cfg.title) || '06.11.2026 predmate';
+    document.getElementById('sGenre').value = (cfg && cfg.genre) || 'Single';
+    document.getElementById('sMeta').value = (cfg && cfg.meta) || 'Project_13.mp3';
+    document.getElementById('sHidden').checked = !!(cfg && cfg.hidden);
+  }
+  document.getElementById('staticForm').addEventListener('submit', e => {
+    e.preventDefault();
+    localStorage.setItem(STATIC_KEY, JSON.stringify({
+      title: document.getElementById('sTitle').value.trim(),
+      genre: document.getElementById('sGenre').value.trim(),
+      meta: document.getElementById('sMeta').value.trim(),
+      hidden: document.getElementById('sHidden').checked
+    }));
+    alert('Сохранено! Обнови главную страницу, чтобы увидеть изменения.');
+  });
+
+  // ===== КОНТЕНТ САЙТА =====
+  const SITE_KEY = 'sshef_site_cfg';
+  const DEFAULTS = {
+    heroLabel: 'Битмейкер / Продюсер',
+    heroTitle: 'Биты,\nкоторые\nзапоминаются',
+    heroDesc: 'Трэп, дрилл, лоу-фай и экспериментальные жанры.\nКаждый бит создаётся с нуля — от мелодии до мастеринга.',
+    aboutP1: 'Битмейкер с 5-летним опытом. Начинал с простых лупов в bedroom-продакшне, сейчас работаю с артистами по всему миру.',
+    aboutP2: 'Мой подход — сочетание классических техник и современных звуков. Каждый бит создаётся с нуля: от мелодии до мастеринга.',
+    aboutImg: 'https://picsum.photos/seed/studio/700/900',
+    statNums: ['500+', '50+', '10M+', '5'],
+    statLabels: ['битов создано', 'артистов', 'прослушиваний', 'лет опыта'],
+    contactText: 'Доступен для заказов и коллабораций.\nОтвечаю в течение 24 часов.',
+    contactEmail: 'beatmaker@example.com',
+    contactInstagram: 'https://instagram.com',
+    contactSoundcloud: 'https://soundcloud.com',
+    contactYoutube: 'https://youtube.com',
+    works: {
+      1: { genre: 'Trap', title: 'Midnight Drive', meta: '2:14 — 140 BPM', img: 'https://picsum.photos/seed/beat1/800/500', hidden: false },
+      2: { genre: 'Drill', title: 'Neon Rain', meta: '1:58 — 142 BPM', img: 'https://picsum.photos/seed/beat2/800/500', hidden: false },
+      3: { genre: 'Lo-Fi', title: 'Deep Focus', meta: '3:05 — 85 BPM', img: 'https://picsum.photos/seed/beat3/800/500', hidden: false },
+      4: { genre: 'Synthwave', title: 'Cyberpunk', meta: '2:42 — 110 BPM', img: 'https://picsum.photos/seed/beat4/800/500', hidden: false },
+      5: { genre: 'Ambient', title: 'Ocean Eyes', meta: '4:10 — 70 BPM', img: 'https://picsum.photos/seed/beat5/800/500', hidden: false },
+      6: { genre: 'Boom Bap', title: 'Diamond Mind', meta: '2:30 — 95 BPM', img: 'https://picsum.photos/seed/beat6/800/500', hidden: false }
+    }
+  };
+
+  function getSiteCfg() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(SITE_KEY) || '{}'); } catch(e) {}
+    return Object.assign({}, DEFAULTS, saved, { works: Object.assign({}, DEFAULTS.works, saved.works || {}) });
+  }
+
+  function makeInput(cls, dataI, placeholder, value) {
+    const el = document.createElement('input');
+    el.type = 'text';
+    el.className = cls;
+    el.dataset.i = dataI;
+    el.placeholder = placeholder;
+    el.value = value || '';
+    return el;
+  }
+
+  function buildSiteForm() {
+    const cfg = getSiteCfg();
+
+    document.getElementById('cHeroLabel').value = cfg.heroLabel || '';
+    document.getElementById('cHeroTitle').value = cfg.heroTitle || '';
+    document.getElementById('cHeroDesc').value = cfg.heroDesc || '';
+    document.getElementById('cAboutP1').value = cfg.aboutP1 || '';
+    document.getElementById('cAboutP2').value = cfg.aboutP2 || '';
+    document.getElementById('cAboutImg').value = cfg.aboutImg || '';
+    document.getElementById('cContactText').value = cfg.contactText || '';
+    document.getElementById('cContactEmail').value = cfg.contactEmail || '';
+    document.getElementById('cContactInstagram').value = cfg.contactInstagram || '';
+    document.getElementById('cContactSoundcloud').value = cfg.contactSoundcloud || '';
+    document.getElementById('cContactYoutube').value = cfg.contactYoutube || '';
+
+    // Статистика
+    const statsBox = document.getElementById('statsEdit');
+    statsBox.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const row = document.createElement('div');
+      row.className = 'stat-edit-row';
+      row.appendChild(makeInput('se-num', i, 'Число', cfg.statNums[i]));
+      row.appendChild(makeInput('se-label', i, 'Подпись', cfg.statLabels[i]));
+      statsBox.appendChild(row);
+    }
+
+    // Работы
+    const worksBox = document.getElementById('worksEdit');
+    worksBox.innerHTML = '';
+    for (let i = 1; i <= 6; i++) {
+      const w = cfg.works[i] || {};
+      const block = document.createElement('div');
+      block.className = 'work-edit';
+
+      const title = document.createElement('strong');
+      title.textContent = 'Работа ' + i;
+      block.appendChild(title);
+      block.appendChild(makeInput('w-genre', i, 'Жанр', w.genre));
+      block.appendChild(makeInput('w-title', i, 'Название', w.title));
+      block.appendChild(makeInput('w-meta', i, 'Мета (время — BPM)', w.meta));
+      block.appendChild(makeInput('w-img', i, 'URL картинки', w.img));
+
+      const lbl = document.createElement('label');
+      lbl.className = 'check-label';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'w-hidden';
+      cb.dataset.i = i;
+      cb.checked = !!w.hidden;
+      const span = document.createElement('span');
+      span.textContent = 'Скрыть с сайта';
+      lbl.appendChild(cb);
+      lbl.appendChild(span);
+      block.appendChild(lbl);
+
+      worksBox.appendChild(block);
+    }
+  }
+
+  function saveSiteCfg() {
+    const cfg = {
+      heroLabel: document.getElementById('cHeroLabel').value,
+      heroTitle: document.getElementById('cHeroTitle').value,
+      heroDesc: document.getElementById('cHeroDesc').value,
+      aboutP1: document.getElementById('cAboutP1').value,
+      aboutP2: document.getElementById('cAboutP2').value,
+      aboutImg: document.getElementById('cAboutImg').value,
+      statNums: [],
+      statLabels: [],
+      contactText: document.getElementById('cContactText').value,
+      contactEmail: document.getElementById('cContactEmail').value,
+      contactInstagram: document.getElementById('cContactInstagram').value,
+      contactSoundcloud: document.getElementById('cContactSoundcloud').value,
+      contactYoutube: document.getElementById('cContactYoutube').value,
+      works: {}
+    };
+    document.querySelectorAll('.se-num').forEach(el => cfg.statNums[Number(el.dataset.i)] = el.value);
+    document.querySelectorAll('.se-label').forEach(el => cfg.statLabels[Number(el.dataset.i)] = el.value);
+    for (let i = 1; i <= 6; i++) {
+      cfg.works[i] = {
+        genre: document.querySelector('.w-genre[data-i="' + i + '"]').value,
+        title: document.querySelector('.w-title[data-i="' + i + '"]').value,
+        meta: document.querySelector('.w-meta[data-i="' + i + '"]').value,
+        img: document.querySelector('.w-img[data-i="' + i + '"]').value,
+        hidden: document.querySelector('.w-hidden[data-i="' + i + '"]').checked
+      };
+    }
+    localStorage.setItem(SITE_KEY, JSON.stringify(cfg));
+  }
+
+  document.getElementById('siteContent').addEventListener('input', saveSiteCfg);
+  document.getElementById('siteContent').addEventListener('change', saveSiteCfg);
+
+  document.getElementById('resetContentBtn').addEventListener('click', () => {
+    if (!confirm('Сбросить весь контент сайта к исходному? Загруженные треки не пострадают.')) return;
+    localStorage.removeItem(SITE_KEY);
+    localStorage.removeItem(STATIC_KEY);
+    buildSiteForm();
+    loadStaticForm();
+    alert('Контент сброшен. Обнови главную страницу.');
+  });
+
+  buildSiteForm();
+  loadStaticForm();
+  renderList();
+  }
+</script>
+
+</body>
+</html>
